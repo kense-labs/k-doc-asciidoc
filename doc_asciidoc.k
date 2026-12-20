@@ -1,7 +1,7 @@
 namespace doc_asciidoc;
 
 import std;
-import .internal.core;
+import .internal.doc_asciidoc_core;
 
 struct Attr {
     key: u8[..31] = "",
@@ -66,7 +66,7 @@ fn parse_document(src: const u8[:], out: AsciiDoc&) -> i64 {
             next.attr_count += 1;
             continue;
         }
-        let eq = core::count_eq(line);
+        let eq = doc_asciidoc_core::count_eq(line);
         if eq >= 1 && eq <= 5 && eq < line.len && line[eq] == 32 {
             let t = line[eq + 1..];
             if eq == 1 && next.title.len == 0 && t.len <= 63 {
@@ -75,7 +75,7 @@ fn parse_document(src: const u8[:], out: AsciiDoc&) -> i64 {
             next.sections += 1;
             continue;
         }
-        let rs, re, has_ref = core::find_attr_ref(line);
+        let rs, re, has_ref = doc_asciidoc_core::find_attr_ref(line);
         if has_ref {
             let found = has_attr(next, line[rs..re]);
             if !found {

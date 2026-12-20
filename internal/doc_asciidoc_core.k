@@ -1,4 +1,4 @@
-namespace core;
+namespace doc_asciidoc_core;
 
 import std;
 
