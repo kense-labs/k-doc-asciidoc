@@ -1,6 +1,6 @@
 # k-doc-asciidoc
 
-K0257 · 技术文档解析 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0257 · 技术文档解析 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 AsciiDoc 文档解析，支持 = 标题、:attr: value 属性定义、{attr} 属性引用校验与 ---- 代码块配对。
 
@@ -11,7 +11,7 @@ AsciiDoc 文档解析，支持 = 标题、:attr: value 属性定义、{attr} 属
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import doc_asciidoc;`：
 
 ```sh
-k add kense-labs/k-doc-asciidoc --version "^0.1.0"
+k add kense-labs/k-doc-asciidoc --version "^0.1.1"
 k lock
 k audit
 ```
