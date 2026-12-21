@@ -16,7 +16,7 @@ struct AsciiDoc {
     resolved_refs: i64      = 0,
 }
 
-fn asciidoc_diagnostic(rc: i64) -> const u8[:] {
+inline fn asciidoc_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 {
         return "ok";
     }
@@ -29,9 +29,9 @@ fn asciidoc_diagnostic(rc: i64) -> const u8[:] {
     return "invalid_attribute_syntax";
 }
 
-fn has_attr(d: AsciiDoc&, k: const u8[:]) -> bool {
+inline fn has_attr(d: AsciiDoc&, k: const u8[:]) -> bool {
     for i in d.attr_count {
-        if d.attrs[i].key[..] == k {
+        if d.attrs[(i) & 15].key[..] == k {
             return true;
         }
     }
@@ -44,7 +44,7 @@ fn parse_document(src: const u8[:], out: AsciiDoc&) -> i64 {
     for raw in split(src, '\n') {
         var line = raw;
         if line.len > 0 && line[line.len - 1] == 13 {
-            line = line[..line.len - 1];
+            line = doc_asciidoc_core::_k_sub(line[..], 0, line.len - 1);
         }
         if line == "----" {
             in_listing = !in_listing;
@@ -54,7 +54,7 @@ fn parse_document(src: const u8[:], out: AsciiDoc&) -> i64 {
             continue;
         }
         if line.len > 2 && line[0] == 58 {
-            let k, rest, ok = split_once(line[1..], ':');
+            let k, rest, ok = split_once(doc_asciidoc_core::_k_sub(line[..], 1, line.len), ':');
             if !ok || k.len == 0 || k.len > 31 {
                 return 3;
             }
@@ -62,13 +62,13 @@ fn parse_document(src: const u8[:], out: AsciiDoc&) -> i64 {
             if v.len > 63 || next.attr_count >= 16 {
                 return 3;
             }
-            next.attrs[next.attr_count] = Attr { key: k, val: v };
+            next.attrs[(next.attr_count) & 15] = Attr { key: k, val: v };
             next.attr_count += 1;
             continue;
         }
         let eq = doc_asciidoc_core::count_eq(line);
         if eq >= 1 && eq <= 5 && eq < line.len && line[eq] == 32 {
-            let t = line[eq + 1..];
+            let t = doc_asciidoc_core::_k_sub(line[..], eq + 1, line.len);
             if eq == 1 && next.title.len == 0 && t.len <= 63 {
                 next.title = t;
             }
@@ -77,7 +77,7 @@ fn parse_document(src: const u8[:], out: AsciiDoc&) -> i64 {
         }
         let rs, re, has_ref = doc_asciidoc_core::find_attr_ref(line);
         if has_ref {
-            let found = has_attr(next, line[rs..re]);
+            let found = has_attr(next, doc_asciidoc_core::_k_sub(line[..], rs, re));
             if !found {
                 return 2;
             }
