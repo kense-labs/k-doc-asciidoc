@@ -20,5 +20,14 @@ fn main() {
     assert(doc_asciidoc::asciidoc_diagnostic(0) == "ok");
     assert(doc_asciidoc::asciidoc_diagnostic(1) == "unclosed_listing_block");
     assert(doc_asciidoc::asciidoc_diagnostic(3) == "invalid_attribute_syntax");
+    assert(doc_asciidoc::find_attr(doc, "ver") == 0);
+    assert(doc_asciidoc::find_attr(doc, "none") == -1);
+    var av = str("");
+    assert(doc_asciidoc::get_attr(doc, "ver", av) && av == "0.8.5");
+    assert(!doc_asciidoc::get_attr(doc, "none", av));
+    assert(doc_asciidoc::is_valid_asciidoc(src) && !doc_asciidoc::is_valid_asciidoc("----\nunclosed"));
+    var exp = str("");
+    assert(doc_asciidoc::expand_attrs(doc, "v={ver}!", exp) == 1 && exp == "v=0.8.5!");
+    assert(doc_asciidoc::expand_attrs(doc, "v={missing}", exp) == -1);
     print("E2E OK");
 }

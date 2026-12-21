@@ -3,8 +3,13 @@
 建议导入名为 `doc_asciidoc`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-parse_document(input, options) -> Result
-asciidoc_diagnostic(error) -> Diagnostic
+parse_document(src, out) -> i64
+find_attr(d, k) -> i64
+has_attr(d, k) -> bool
+get_attr(d, k, out) -> bool
+is_valid_asciidoc(src) -> bool
+expand_attrs(d, text, out) -> i64
+asciidoc_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |

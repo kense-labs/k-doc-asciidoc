@@ -33,4 +33,14 @@ fn main() {
             }
         }
     }
+    let sample = "= Doc\n:k: v\nsee {k}\n";
+    var d_api = doc_asciidoc::AsciiDoc { .. };
+    let rc_api = doc_asciidoc::parse_document(sample, d_api);
+    var av = str(""); var exp = str("");
+    let post_api = rc_api == 0
+        && doc_asciidoc::find_attr(d_api, "k") == 0
+        && doc_asciidoc::get_attr(d_api, "k", av) && av == "v"
+        && doc_asciidoc::expand_attrs(d_api, "see {k}", exp) == 1 && exp == "see v"
+        && doc_asciidoc::is_valid_asciidoc(sample);
+    law(idx, true, rc_api == 0, post_api);
 }

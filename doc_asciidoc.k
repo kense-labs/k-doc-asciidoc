@@ -29,13 +29,25 @@ inline fn asciidoc_diagnostic(rc: i64) -> const u8[:] {
     return "invalid_attribute_syntax";
 }
 
-inline fn has_attr(d: AsciiDoc&, k: const u8[:]) -> bool {
+inline fn find_attr(d: AsciiDoc&, k: const u8[:]) -> i64 {
     for i in d.attr_count {
         if d.attrs[(i) & 15].key[..] == k {
-            return true;
+            return i;
         }
     }
-    return false;
+    return -1;
+}
+
+inline fn has_attr(d: AsciiDoc&, k: const u8[:]) -> bool {
+    return find_attr(d, k) >= 0;
+}
+
+inline fn get_attr(d: AsciiDoc&, k: const u8[:], out: u8[>..]&) -> bool {
+    out.clear();
+    let idx = find_attr(d, k);
+    if idx < 0 { return false; }
+    out.append(d.attrs[idx & 15].val[..]);
+    return true;
 }
 
 fn parse_document(src: const u8[:], out: AsciiDoc&) -> i64 {
@@ -87,6 +99,43 @@ fn parse_document(src: const u8[:], out: AsciiDoc&) -> i64 {
     if in_listing {
         return 1;
     }
-    out = next;
+    out.title = next.title[..];
+    for i in next.attr_count {
+        out.attrs[i & 15] = next.attrs[i & 15];
+    }
+    out.attr_count = next.attr_count;
+    out.sections = next.sections;
+    out.resolved_refs = next.resolved_refs;
     return 0;
+}
+
+inline fn is_valid_asciidoc(src: const u8[:]) -> bool {
+    var doc = AsciiDoc { .. };
+    return parse_document(src, doc) == 0;
+}
+
+fn expand_attrs(d: AsciiDoc&, text: const u8[:], out: u8[>..]&) -> i64 {
+    out.clear();
+    var expanded: i64 = 0;
+    var i: i64 = 0;
+    let n = text.len;
+    while i < n {
+        if text[i] == 123 {
+            var j = i + 1;
+            while j < n && text[j] != 125 && text[j] != 123 {
+                j += 1;
+            }
+            if j < n && text[j] == 125 && j > i + 1 {
+                let idx = find_attr(d, text[i + 1..j]);
+                if idx < 0 { return -1; }
+                out.append(d.attrs[idx & 15].val[..]);
+                expanded += 1;
+                i = j + 1;
+                continue;
+            }
+        }
+        out.push(text[i]);
+        i += 1;
+    }
+    return expanded;
 }
